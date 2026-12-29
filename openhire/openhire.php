@@ -3,7 +3,7 @@
  * Plugin Name:       OpenHire – Recruitment & Resume Manager
  * Plugin URI:        https://github.com/ankittand0n/openhire
  * Description:       Open-source, white-label WordPress recruitment plugin: vacancy management, customizable careers board, private resume uploads, inbuilt PDF/DOCX/DOC viewer, and local zero-AI bulk CV parsing.
- * Version:           1.0.1
+ * Version:           0.4.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            OpenHire Contributors
@@ -15,7 +15,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPENHIRE_VERSION', '1.0.1' );
+define( 'OPENHIRE_VERSION', '0.4.1' );
 define( 'OPENHIRE_SCHEMA_VERSION', '1.0.0' );
 define( 'OPENHIRE_GITHUB_REPO', 'ankittand0n/openhire' );
 define( 'OPENHIRE_PLUGIN_FILE', __FILE__ );
