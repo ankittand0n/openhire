@@ -925,6 +925,63 @@
 		});
 	}
 
+	// Plugin Updates panel: Check for Updates (no page reload)
+	var checkUpdBtn = document.getElementById('oh-check-updates-btn');
+	if (checkUpdBtn) {
+		checkUpdBtn.addEventListener('click', function () {
+			var latestEl = document.getElementById('oh-upd-latest');
+			var checkedEl = document.getElementById('oh-upd-checked');
+			var statusEl = document.getElementById('oh-upd-status');
+			var notesEl = document.getElementById('oh-upd-notes');
+			var installBtn = document.getElementById('oh-upd-install-btn');
+			var releaseLink = document.getElementById('oh-upd-release-link');
+
+			checkUpdBtn.disabled = true;
+			checkUpdBtn.textContent = 'Checking…';
+
+			var fd = new FormData();
+			fd.append('action', 'openhire_check_updates');
+
+			postAjax(fd)
+				.then(function (res) {
+					checkUpdBtn.disabled = false;
+					checkUpdBtn.textContent = 'Check for Updates';
+					if (!res.ok) {
+						showToast(res.data.message || 'Update check failed.', 'error');
+						return;
+					}
+					var s = res.data;
+					if (latestEl) latestEl.textContent = s.latest ? 'v' + s.latest : '—';
+					if (checkedEl && s.checked_at) checkedEl.textContent = s.checked_at;
+					if (statusEl) {
+						statusEl.textContent = s.message || '';
+						statusEl.className = 'oh-update-message ' + (s.update_available ? 'is-available' : (s.ok ? 'is-current' : 'is-warn'));
+					}
+					if (notesEl) {
+						notesEl.textContent = s.notes || '';
+						notesEl.hidden = !s.notes;
+					}
+					if (releaseLink && s.release_url) {
+						releaseLink.setAttribute('href', s.release_url);
+					}
+					if (installBtn) {
+						if (s.upgrade_url) {
+							installBtn.setAttribute('href', s.upgrade_url);
+							installBtn.hidden = false;
+						} else {
+							installBtn.hidden = true;
+						}
+					}
+					showToast(s.message || 'Update check complete.', s.update_available ? 'success' : 'success');
+				})
+				.catch(function () {
+					checkUpdBtn.disabled = false;
+					checkUpdBtn.textContent = 'Check for Updates';
+					showToast('Network error while checking GitHub Releases.', 'error');
+				});
+		});
+	}
+
 	// Bulk Resume Upload Queue & Editable Review Table
 	var bulkRoot = document.getElementById('oh-bulk-root');
 	if (bulkRoot) {

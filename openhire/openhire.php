@@ -1,9 +1,9 @@
 <?php
 /**
  * Plugin Name:       OpenHire – Recruitment & Resume Manager
- * Plugin URI:        https://example.org/openhire
+ * Plugin URI:        https://github.com/ankittand0n/openhire
  * Description:       Open-source, white-label WordPress recruitment plugin: vacancy management, customizable careers board, private resume uploads, inbuilt PDF/DOCX/DOC viewer, and local zero-AI bulk CV parsing.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            OpenHire Contributors
@@ -15,8 +15,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'OPENHIRE_VERSION', '1.0.0' );
+define( 'OPENHIRE_VERSION', '1.0.1' );
 define( 'OPENHIRE_SCHEMA_VERSION', '1.0.0' );
+define( 'OPENHIRE_GITHUB_REPO', 'ankittand0n/openhire' );
 define( 'OPENHIRE_PLUGIN_FILE', __FILE__ );
 define( 'OPENHIRE_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'OPENHIRE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -28,6 +29,7 @@ require_once OPENHIRE_PLUGIN_DIR . 'includes/class-security.php';
 require_once OPENHIRE_PLUGIN_DIR . 'includes/class-appearance.php';
 require_once OPENHIRE_PLUGIN_DIR . 'includes/class-viewer.php';
 require_once OPENHIRE_PLUGIN_DIR . 'includes/class-parser.php';
+require_once OPENHIRE_PLUGIN_DIR . 'includes/class-updater.php';
 require_once OPENHIRE_PLUGIN_DIR . 'includes/class-ajax.php';
 require_once OPENHIRE_PLUGIN_DIR . 'includes/class-admin.php';
 require_once OPENHIRE_PLUGIN_DIR . 'includes/class-frontend.php';
@@ -72,6 +74,7 @@ add_action( 'plugins_loaded', 'openhire_maybe_upgrade' );
  * Bootstrap plugin components.
  */
 function openhire_init() {
+	OpenHire_Updater::init();
 	OpenHire_Ajax::init();
 	OpenHire_Admin::init();
 	OpenHire_Frontend::init();

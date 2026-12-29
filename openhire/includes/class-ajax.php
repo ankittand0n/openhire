@@ -37,6 +37,7 @@ class OpenHire_Ajax {
 		add_action( 'wp_ajax_openhire_seed_samples_ajax', array( __CLASS__, 'seed_samples_ajax' ) );
 		add_action( 'wp_ajax_openhire_save_appearance_ajax', array( __CLASS__, 'save_appearance_ajax' ) );
 		add_action( 'wp_ajax_openhire_save_branding_ajax', array( __CLASS__, 'save_branding_ajax' ) );
+		add_action( 'wp_ajax_openhire_check_updates', array( __CLASS__, 'check_updates' ) );
 
 		// Secure authenticated resume view (inline) & download endpoints.
 		add_action( 'admin_post_openhire_view_resume', array( __CLASS__, 'view_resume' ) );
@@ -395,6 +396,23 @@ class OpenHire_Ajax {
 				'message'   => sprintf( 'Loaded %d sample vacancies.', $count ),
 			)
 		);
+	}
+
+	/**
+	 * Admin: Force-check GitHub Releases API for a newer plugin version.
+	 */
+	public static function check_updates() {
+		self::require_admin_ajax();
+
+		$status = OpenHire_Updater::get_status( true );
+		if ( ! empty( $status['update_available'] ) && ! empty( $status['has_asset'] ) ) {
+			delete_site_transient( 'update_plugins' );
+			if ( function_exists( 'wp_update_plugins' ) ) {
+				wp_update_plugins();
+			}
+		}
+
+		wp_send_json_success( $status );
 	}
 
 	/**

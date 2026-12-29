@@ -135,7 +135,9 @@ class OpenHire_Admin {
 	 */
 	private static function render_header( $active, $title, $sub ) {
 		$brand = OpenHire_Branding::get_settings();
-		$tabs  = array(
+		$cached_release = get_transient( OpenHire_Updater::CACHE_KEY );
+		$has_update     = is_array( $cached_release ) && ! empty( $cached_release['version'] ) && version_compare( $cached_release['version'], OPENHIRE_VERSION, '>' );
+		$tabs           = array(
 			'openhire'              => 'Overview',
 			'openhire-jobs'         => 'Vacancies',
 			'openhire-applications' => 'Applications',
@@ -169,6 +171,9 @@ class OpenHire_Admin {
 						class="oh-tab <?php echo $active === $slug ? 'is-active' : ''; ?>"
 					>
 						<?php echo esc_html( $label ); ?>
+						<?php if ( 'openhire-settings' === $slug && $has_update ) : ?>
+							<span class="oh-update-dot" title="Update available"></span>
+						<?php endif; ?>
 					</a>
 				<?php endforeach; ?>
 			</nav>
@@ -1260,6 +1265,45 @@ class OpenHire_Admin {
 					<p class="oh-cell-sub oh-mt"><strong>Note for Nginx servers:</strong> Add a location rule blocking direct HTTP requests to <code>/wp-content/uploads/openhire-private/</code> (since Nginx ignores <code>.htaccess</code>).</p>
 				</section>
 			</div>
+
+			<?php $update_status = OpenHire_Updater::get_status( false ); ?>
+			<section class="oh-panel oh-mt" id="oh-updates-panel">
+				<div class="oh-panel-head">
+					<h2>Plugin Updates (GitHub Releases)</h2>
+					<button type="button" class="oh-btn oh-btn-sm oh-btn-ghost" id="oh-check-updates-btn">Check for Updates</button>
+				</div>
+				<div class="oh-update-summary">
+					<div class="oh-update-versions">
+						<div><span>Installed</span><strong>v<?php echo esc_html( $update_status['installed'] ); ?></strong></div>
+						<div><span>Latest Release</span><strong id="oh-upd-latest"><?php echo ! empty( $update_status['latest'] ) ? 'v' . esc_html( $update_status['latest'] ) : '—'; ?></strong></div>
+						<div><span>Source</span><strong><a href="<?php echo esc_url( 'https://github.com/' . OPENHIRE_GITHUB_REPO . '/releases' ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html( OPENHIRE_GITHUB_REPO ); ?></a></strong></div>
+						<div><span>Last Checked</span><strong id="oh-upd-checked"><?php echo esc_html( $update_status['checked_at'] ); ?></strong></div>
+					</div>
+
+					<div id="oh-upd-status" class="oh-update-message <?php echo ! empty( $update_status['update_available'] ) ? 'is-available' : ( ! empty( $update_status['ok'] ) ? 'is-current' : 'is-warn' ); ?>">
+						<?php echo esc_html( $update_status['message'] ); ?>
+					</div>
+
+					<div id="oh-upd-notes" class="oh-update-notes" <?php echo empty( $update_status['notes'] ) ? 'hidden' : ''; ?>><?php echo esc_html( $update_status['notes'] ); ?></div>
+
+					<div class="oh-appearance-actions">
+						<a
+							href="<?php echo esc_url( $update_status['upgrade_url'] ? $update_status['upgrade_url'] : '#' ); ?>"
+							id="oh-upd-install-btn"
+							class="oh-btn oh-btn-primary"
+							<?php echo empty( $update_status['upgrade_url'] ) ? 'hidden' : ''; ?>
+						>Update Now</a>
+						<a
+							href="<?php echo esc_url( $update_status['release_url'] ); ?>"
+							id="oh-upd-release-link"
+							target="_blank"
+							rel="noopener noreferrer"
+							class="oh-btn oh-btn-ghost"
+						>View GitHub Releases</a>
+					</div>
+					<p class="oh-cell-sub oh-mt">Updates use WordPress&rsquo;s built-in plugin upgrader and preserve all vacancies, applications, branding settings, and uploaded resumes.</p>
+				</div>
+			</section>
 		</div>
 		<?php
 	}

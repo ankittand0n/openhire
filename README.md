@@ -32,6 +32,17 @@ Built for **any organisation** (companies, startups, schools, hospitals, NGOs). 
   - Saves extracted `resume_text` in the database to prepare for future optional AI JD-to-resume matching
 - **Zero Full-Page Reloads**
   - Live debounced search, instant dropdown filters (`history.replaceState` URL sync), AJAX create/edit/delete/upload/seed/branding/appearance saves, inline status toggles, and toast notifications
+- **In-Plugin GitHub Updates & Release Automation**
+  - Checks GitHub Releases API (cached 6 hrs) and integrates with WordPress's native **Update Now** flow so sites can update in place without losing data
+  - Includes a **Check for Updates** button under **Branding & Setup → Plugin Updates**
+  - Ships a manual **Release OpenHire** GitHub Actions workflow (`.github/workflows/release.yml`) that lints PHP & JS, bumps the version, tags `vX.Y.Z`, builds `openhire-vX.Y.Z.zip`, and publishes the GitHub Release
+
+## Publishing a New Release
+
+1. Go to **Actions → Release OpenHire → Run workflow** on GitHub.
+2. Enter the new SemVer version (e.g. `1.0.2`), optional extra notes, and click **Run workflow**.
+3. The workflow runs `php -l` on all PHP files and `node --check` on all JS files, bumps `openhire.php`, tags `v1.0.2`, builds `openhire-v1.0.2.zip`, and publishes the GitHub Release.
+4. Existing WordPress installs can then click **Check for Updates → Update Now** directly inside the plugin (or in **Dashboard → Updates**).
 
 ## Requirements
 

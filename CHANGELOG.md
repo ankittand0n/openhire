@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1
+
+- Added **In-Plugin GitHub Updates** (`includes/class-updater.php`) wired into WordPress's native Plugins updater and details modal.
+- Added **Plugin Updates** panel with live **Check for Updates** button and one-click **Update Now** under **Branding & Setup** (plus a subtle update indicator dot on the tab).
+- Added manual & tag-triggered GitHub Actions workflow (`.github/workflows/release.yml`) that lints PHP & JS, bumps versions, builds `openhire-vX.Y.Z.zip`, and publishes GitHub Releases automatically.
+- Updated `Plugin URI` to `https://github.com/ankittand0n/openhire`.
+
 ## v1.0.0 — Initial Public Release
 
 - General, company-agnostic open-source release (**OpenHire**).

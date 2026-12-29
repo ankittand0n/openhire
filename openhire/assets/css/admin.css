@@ -1435,7 +1435,89 @@
 	background: #b91c1c;
 }
 
+/* Plugin Updates Panel */
+.oh-update-dot {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: 50%;
+	background: var(--oh-highlight, #c9a227);
+	margin-left: 5px;
+	vertical-align: middle;
+}
+
+.oh-update-versions {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: 12px;
+	margin-bottom: 14px;
+}
+
+.oh-update-versions div {
+	background: #f8fafc;
+	border: 1px solid var(--oh-border);
+	border-radius: var(--oh-radius-sm);
+	padding: 10px 12px;
+}
+
+.oh-update-versions span {
+	display: block;
+	font-size: 11px;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	color: var(--oh-muted);
+	margin-bottom: 2px;
+}
+
+.oh-update-versions strong {
+	font-size: 13px;
+	color: var(--oh-primary);
+	word-break: break-word;
+}
+
+.oh-update-message {
+	padding: 10px 14px;
+	border-radius: var(--oh-radius-sm);
+	font-size: 13px;
+	font-weight: 600;
+	margin-bottom: 10px;
+}
+
+.oh-update-message.is-available {
+	background: #eff6ff;
+	border: 1px solid #bfdbfe;
+	color: #1e40af;
+}
+
+.oh-update-message.is-current {
+	background: #ecfdf5;
+	border: 1px solid #bbf7d0;
+	color: #166534;
+}
+
+.oh-update-message.is-warn {
+	background: #fffbeb;
+	border: 1px solid #fde68a;
+	color: #92400e;
+}
+
+.oh-update-notes {
+	background: #f8fafc;
+	border: 1px solid var(--oh-border);
+	border-radius: var(--oh-radius-sm);
+	padding: 10px 14px;
+	font-size: 12px;
+	line-height: 1.5;
+	white-space: pre-wrap;
+	max-height: 180px;
+	overflow-y: auto;
+	color: var(--oh-text);
+}
+
 @media (max-width: 960px) {
+	.oh-update-versions {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
 	.oh-bulk-setup {
 		grid-template-columns: 1fr;
 	}
