@@ -1,0 +1,454 @@
+.oh-public {
+	--oh-primary: #0f2747;
+	--oh-primary-dark: #1a3b68;
+	--oh-button-bg: #b3261e;
+	--oh-button-hover: #921e17;
+	--oh-button-text: #ffffff;
+	--oh-highlight: #c9a227;
+	--oh-surface: #ffffff;
+	--oh-text: #1e293b;
+	--oh-muted: #64748b;
+	--oh-border: #e2e8f0;
+	--oh-primary-soft: rgba(15, 39, 71, 0.1);
+	--oh-button-soft: rgba(179, 38, 30, 0.1);
+	--oh-highlight-bg: rgba(201, 162, 39, 0.22);
+	--oh-radius: 12px;
+	--oh-radius-sm: 8px;
+	font-family: inherit;
+	color: var(--oh-text);
+	max-width: 1120px;
+	margin: 24px auto;
+	padding: 0 12px;
+}
+
+.oh-public *,
+.oh-public *::before,
+.oh-public *::after {
+	box-sizing: border-box;
+}
+
+.oh-portal-header {
+	background: linear-gradient(135deg, var(--oh-primary) 0%, var(--oh-primary-dark) 100%);
+	color: #fff;
+	border-radius: calc(var(--oh-radius) + 4px);
+	padding: 34px 30px;
+	margin-bottom: 22px;
+	box-shadow: 0 10px 28px rgba(15, 23, 42, 0.14);
+}
+
+.oh-brand-badge {
+	display: inline-block;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: 1px;
+	padding: 4px 10px;
+	border-radius: 999px;
+	background: var(--oh-highlight-bg);
+	border: 1px solid var(--oh-highlight);
+	color: #fff;
+	margin-bottom: 10px;
+}
+
+.oh-portal-title {
+	margin: 0 0 8px;
+	font-size: 28px;
+	font-weight: 800;
+	color: #fff;
+	line-height: 1.25;
+}
+
+.oh-portal-subtitle {
+	margin: 0;
+	font-size: 15px;
+	color: rgba(255, 255, 255, 0.88);
+	max-width: 640px;
+}
+
+.oh-portal-controls {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	margin-bottom: 20px;
+}
+
+.oh-search-input {
+	width: 100%;
+	padding: 12px 16px;
+	border: 1px solid var(--oh-border);
+	border-radius: var(--oh-radius-sm);
+	font-size: 14px;
+	color: var(--oh-text);
+	background: var(--oh-surface);
+	font-family: inherit;
+}
+
+.oh-search-input:focus {
+	outline: none;
+	border-color: var(--oh-primary);
+	box-shadow: 0 0 0 3px var(--oh-primary-soft);
+}
+
+.oh-filter-pills {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.oh-pill {
+	border: 1px solid var(--oh-border);
+	background: var(--oh-surface);
+	color: var(--oh-text);
+	padding: 7px 14px;
+	border-radius: 999px;
+	font-size: 13px;
+	font-weight: 600;
+	cursor: pointer;
+	font-family: inherit;
+	transition: all 0.15s ease;
+}
+
+.oh-pill:hover {
+	border-color: var(--oh-primary);
+	color: var(--oh-primary);
+}
+
+.oh-pill.is-active {
+	background: var(--oh-primary);
+	border-color: var(--oh-primary);
+	color: #fff;
+}
+
+.oh-job-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 18px;
+}
+
+.oh-job-card {
+	background: var(--oh-surface);
+	border: 1px solid var(--oh-border);
+	border-radius: var(--oh-radius);
+	padding: 22px;
+	display: flex;
+	flex-direction: column;
+	transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.oh-job-card:hover {
+	transform: translateY(-2px);
+	border-color: var(--oh-primary);
+	box-shadow: 0 10px 24px rgba(15, 23, 42, 0.08);
+}
+
+.oh-job-card[hidden] {
+	display: none;
+}
+
+.oh-job-card-top {
+	display: flex;
+	gap: 6px;
+	flex-wrap: wrap;
+	margin-bottom: 10px;
+}
+
+.oh-tag {
+	display: inline-block;
+	padding: 3px 9px;
+	border-radius: 999px;
+	font-size: 11px;
+	font-weight: 700;
+}
+
+.oh-tag-dept {
+	background: var(--oh-primary-soft);
+	color: var(--oh-primary);
+}
+
+.oh-tag-cat {
+	background: var(--oh-button-soft);
+	color: var(--oh-button-bg);
+}
+
+.oh-job-title {
+	margin: 0 0 6px;
+	font-size: 19px;
+	font-weight: 700;
+	color: var(--oh-primary);
+}
+
+.oh-job-meta {
+	font-size: 12px;
+	color: var(--oh-muted);
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	margin-bottom: 12px;
+}
+
+.oh-job-desc {
+	font-size: 14px;
+	line-height: 1.55;
+	color: var(--oh-text);
+	margin: 0 0 10px;
+	opacity: 0.9;
+}
+
+.oh-job-qual {
+	font-size: 13px;
+	color: var(--oh-muted);
+	margin: 0 0 16px;
+}
+
+.oh-job-actions {
+	margin-top: auto;
+	padding-top: 8px;
+}
+
+.oh-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border: 1px solid transparent;
+	border-radius: var(--oh-radius-sm);
+	padding: 10px 18px;
+	font-size: 14px;
+	font-weight: 600;
+	cursor: pointer;
+	font-family: inherit;
+	transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.oh-btn:disabled {
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.oh-btn-primary {
+	background: var(--oh-button-bg);
+	color: var(--oh-button-text);
+}
+
+.oh-btn-primary:hover,
+.oh-btn-primary:focus {
+	background: var(--oh-button-hover);
+	color: var(--oh-button-text);
+}
+
+.oh-btn-ghost {
+	background: var(--oh-surface);
+	color: var(--oh-text);
+	border-color: var(--oh-border);
+}
+
+.oh-btn-ghost:hover {
+	background: var(--oh-primary-soft);
+	color: var(--oh-primary);
+}
+
+.oh-empty-state {
+	background: var(--oh-surface);
+	border: 1px dashed var(--oh-border);
+	border-radius: var(--oh-radius);
+	padding: 40px 20px;
+	text-align: center;
+	color: var(--oh-muted);
+}
+
+.oh-empty-state[hidden] {
+	display: none;
+}
+
+.oh-empty-state h3 {
+	margin: 0 0 6px;
+	color: var(--oh-primary);
+}
+
+/* Modal */
+.oh-public .oh-modal {
+	position: fixed;
+	inset: 0;
+	z-index: 99999;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 16px;
+}
+
+.oh-public .oh-modal[hidden] {
+	display: none;
+}
+
+.oh-public .oh-modal-backdrop {
+	position: absolute;
+	inset: 0;
+	background: rgba(15, 23, 42, 0.56);
+	backdrop-filter: blur(2px);
+}
+
+.oh-public .oh-modal-dialog {
+	position: relative;
+	z-index: 1;
+	background: var(--oh-surface);
+	border-radius: calc(var(--oh-radius) + 4px);
+	width: 100%;
+	max-width: 660px;
+	max-height: 92vh;
+	overflow-y: auto;
+	padding: 26px;
+	box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+}
+
+.oh-public .oh-modal-close {
+	position: absolute;
+	top: 14px;
+	right: 16px;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	border: none;
+	background: var(--oh-primary-soft);
+	color: var(--oh-text);
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.oh-modal-head {
+	margin-bottom: 18px;
+	padding-right: 32px;
+}
+
+.oh-modal-head h3 {
+	margin: 8px 0 6px;
+	font-size: 22px;
+	color: var(--oh-primary);
+}
+
+.oh-modal-desc,
+.oh-modal-qual {
+	margin: 0 0 6px;
+	font-size: 13px;
+	line-height: 1.5;
+	color: var(--oh-muted);
+}
+
+.oh-form-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 12px;
+	margin-bottom: 12px;
+}
+
+.oh-field {
+	display: flex;
+	flex-direction: column;
+	gap: 5px;
+	font-size: 12px;
+	font-weight: 600;
+	color: var(--oh-text);
+}
+
+.oh-field-full {
+	margin-bottom: 12px;
+}
+
+.oh-field input[type="text"],
+.oh-field input[type="email"],
+.oh-field input[type="tel"],
+.oh-field textarea {
+	width: 100%;
+	padding: 10px 12px;
+	border: 1px solid var(--oh-border);
+	border-radius: var(--oh-radius-sm);
+	font-size: 14px;
+	color: var(--oh-text);
+	background: var(--oh-surface);
+	font-family: inherit;
+}
+
+.oh-field input:focus,
+.oh-field textarea:focus {
+	outline: none;
+	border-color: var(--oh-primary);
+	box-shadow: 0 0 0 3px var(--oh-primary-soft);
+}
+
+.oh-hp-field {
+	position: absolute;
+	left: -9999px;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.oh-dropzone {
+	position: relative;
+	border: 2px dashed var(--oh-border);
+	border-radius: var(--oh-radius-sm);
+	padding: 20px;
+	text-align: center;
+	background: var(--oh-primary-soft);
+	transition: border-color 0.15s ease, background 0.15s ease;
+	cursor: pointer;
+}
+
+.oh-dropzone.is-dragover {
+	border-color: var(--oh-primary);
+}
+
+.oh-dropzone input[type="file"] {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	opacity: 0;
+	cursor: pointer;
+}
+
+.oh-dropzone-text {
+	font-size: 13px;
+	color: var(--oh-muted);
+}
+
+.oh-dropzone-text strong {
+	color: var(--oh-primary);
+}
+
+.oh-form-message {
+	margin: 10px 0 4px;
+	padding: 11px 13px;
+	border-radius: var(--oh-radius-sm);
+	font-size: 13px;
+	font-weight: 600;
+}
+
+.oh-form-message.is-error {
+	background: #fef2f2;
+	border: 1px solid #fecaca;
+	color: #b91c1c;
+}
+
+.oh-form-message.is-success {
+	background: #ecfdf5;
+	border: 1px solid #bbf7d0;
+	color: #166534;
+}
+
+.oh-modal-footer {
+	margin-top: 16px;
+	display: flex;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+@media (max-width: 720px) {
+	.oh-job-grid,
+	.oh-form-grid {
+		grid-template-columns: 1fr;
+	}
+	.oh-portal-header {
+		padding: 26px 20px;
+	}
+	.oh-portal-title {
+		font-size: 22px;
+	}
+}
