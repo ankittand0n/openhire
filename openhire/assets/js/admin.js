@@ -77,7 +77,9 @@
 			var stVal = (form.querySelector('[name="status"]') || {}).value || '';
 			var extraSel = kind === 'jobs' ? form.querySelector('[name="department"]') : form.querySelector('[name="job_id"]');
 			var extraVal = extraSel ? extraSel.value : '';
-			var hasFilter = !!(sVal.trim() || stVal || (extraVal && extraVal !== '0'));
+			var ordSel = form.querySelector('[name="orderby"]');
+			var ordVal = ordSel ? ordSel.value : 'newest';
+			var hasFilter = !!(sVal.trim() || stVal || (extraVal && extraVal !== '0') || (ordVal && ordVal !== 'newest'));
 			clearBtn.hidden = !hasFilter;
 		}
 
@@ -177,6 +179,8 @@
 				editForm.querySelector('[name="status"]').value = data.status || 'open';
 				editForm.querySelector('[name="location"]').value = data.location || cfg.orgName || '';
 				editForm.querySelector('[name="qualifications"]').value = data.qualifications || '';
+				var kwField = editForm.querySelector('[name="keywords"]');
+				if (kwField) kwField.value = data.keywords || '';
 				editForm.querySelector('[name="description"]').value = data.description || '';
 				var editMsg = editForm.querySelector('[data-oh-form-message]');
 				if (editMsg) editMsg.hidden = true;
@@ -232,6 +236,35 @@
 				.catch(function () {
 					seedBtn.disabled = false;
 					showToast('Network error while loading sample roles.', 'error');
+				});
+			return;
+		}
+
+		// Recalculate ATS keyword match scores without reload
+		var recalcBtn = e.target.closest('[data-oh-recalc-matches]');
+		if (recalcBtn) {
+			var fFormR = document.querySelector('[data-oh-live-filter="applications"]');
+			var jSel = fFormR ? fFormR.querySelector('[name="job_id"]') : null;
+			var fdR = new FormData();
+			fdR.append('action', 'openhire_recalculate_matches');
+			fdR.append('job_id', jSel ? jSel.value : '0');
+			recalcBtn.disabled = true;
+			recalcBtn.textContent = 'Scoring…';
+			postAjax(fdR)
+				.then(function (res) {
+					recalcBtn.disabled = false;
+					recalcBtn.textContent = 'Recalculate Scores';
+					if (res.ok) {
+						refreshTable('applications', false);
+						showToast(res.data.message || 'Scores updated.', 'success');
+					} else {
+						showToast(res.data.message || 'Could not recalculate scores.', 'error');
+					}
+				})
+				.catch(function () {
+					recalcBtn.disabled = false;
+					recalcBtn.textContent = 'Recalculate Scores';
+					showToast('Network error while recalculating scores.', 'error');
 				});
 			return;
 		}
@@ -429,6 +462,42 @@
 				setViewerText(modal, 'cover_note', c.cover_note || '—');
 
 				if (dlBtn) dlBtn.setAttribute('href', p.download_url || '#');
+
+				// Populate ATS keyword match breakdown in viewer sidebar
+				var m = p.match || {};
+				var mPctEl = modal.querySelector('[data-oh-v-match-pct]');
+				var mFill = modal.querySelector('[data-oh-v-match-fill]');
+				var mExp = modal.querySelector('[data-oh-v-match-exp]');
+				var mHitWrap = modal.querySelector('[data-oh-v-matched-wrap]');
+				var mHitList = modal.querySelector('[data-oh-v-matched]');
+				var mMissWrap = modal.querySelector('[data-oh-v-missing-wrap]');
+				var mMissList = modal.querySelector('[data-oh-v-missing]');
+				if (mPctEl) mPctEl.textContent = m.has_text ? ((m.score || 0) + '%') : 'No text';
+				if (mFill) {
+					mFill.style.width = (m.has_text ? (m.score || 0) : 0) + '%';
+					mFill.className = 'oh-fill-' + (m.tier || 'low');
+				}
+				if (mExp) mExp.textContent = m.exp_note || (m.has_text ? '' : 'Scanned/image PDF — no selectable text found.');
+				if (mHitList && mHitWrap) {
+					mHitList.innerHTML = '';
+					(m.matched || []).forEach(function (kw) {
+						var chip = document.createElement('span');
+						chip.className = 'oh-kw-chip oh-kw-matched';
+						chip.textContent = kw;
+						mHitList.appendChild(chip);
+					});
+					mHitWrap.hidden = !(m.matched && m.matched.length);
+				}
+				if (mMissList && mMissWrap) {
+					mMissList.innerHTML = '';
+					(m.missing || []).forEach(function (kw) {
+						var chip = document.createElement('span');
+						chip.className = 'oh-kw-chip oh-kw-missing';
+						chip.textContent = kw;
+						mMissList.appendChild(chip);
+					});
+					mMissWrap.hidden = !(m.missing && m.missing.length);
+				}
 				if (statusSel && c.status) {
 					statusSel.value = c.status;
 					statusSel.className = 'oh-status-select oh-status-' + c.status;
@@ -563,7 +632,9 @@
 			var stVal = (form.querySelector('[name="status"]') || {}).value || '';
 			var extraSel = kind === 'jobs' ? form.querySelector('[name="department"]') : form.querySelector('[name="job_id"]');
 			var extraVal = extraSel ? extraSel.value : '';
-			clearBtn.hidden = !(sVal || stVal || (extraVal && extraVal !== '0'));
+			var ordSel = form.querySelector('[name="orderby"]');
+			var ordVal = ordSel ? ordSel.value : 'newest';
+			clearBtn.hidden = !(sVal || stVal || (extraVal && extraVal !== '0') || (ordVal && ordVal !== 'newest'));
 		}
 		syncClearVisibility();
 

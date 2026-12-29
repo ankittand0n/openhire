@@ -38,6 +38,7 @@ class OpenHire_Ajax {
 		add_action( 'wp_ajax_openhire_save_appearance_ajax', array( __CLASS__, 'save_appearance_ajax' ) );
 		add_action( 'wp_ajax_openhire_save_branding_ajax', array( __CLASS__, 'save_branding_ajax' ) );
 		add_action( 'wp_ajax_openhire_check_updates', array( __CLASS__, 'check_updates' ) );
+		add_action( 'wp_ajax_openhire_recalculate_matches', array( __CLASS__, 'recalculate_matches' ) );
 
 		// Secure authenticated resume view (inline) & download endpoints.
 		add_action( 'admin_post_openhire_view_resume', array( __CLASS__, 'view_resume' ) );
@@ -190,6 +191,7 @@ class OpenHire_Ajax {
 		$employment_type = isset( $_POST['employment_type'] ) ? sanitize_text_field( wp_unslash( $_POST['employment_type'] ) ) : 'Full-Time';
 		$experience_min  = isset( $_POST['experience_min'] ) ? sanitize_text_field( wp_unslash( $_POST['experience_min'] ) ) : '';
 		$qualifications  = isset( $_POST['qualifications'] ) ? sanitize_textarea_field( wp_unslash( $_POST['qualifications'] ) ) : '';
+		$keywords        = isset( $_POST['keywords'] ) ? sanitize_textarea_field( wp_unslash( $_POST['keywords'] ) ) : '';
 		$description     = isset( $_POST['description'] ) ? sanitize_textarea_field( wp_unslash( $_POST['description'] ) ) : '';
 		$status          = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : 'open';
 
@@ -212,6 +214,7 @@ class OpenHire_Ajax {
 				'employment_type' => $employment_type,
 				'experience_min'  => $experience_min,
 				'qualifications'  => $qualifications,
+				'keywords'        => $keywords,
 				'description'     => $description,
 				'status'          => $status,
 			),
@@ -222,9 +225,14 @@ class OpenHire_Ajax {
 			wp_send_json_error( array( 'message' => 'Failed to save vacancy.' ), 500 );
 		}
 
+		// Re-score existing applications for this vacancy when edited.
+		$rescored = $job_id > 0 ? OpenHire_DB::recalculate_job_matches( $saved_id ) : 0;
+
 		wp_send_json_success(
 			array(
-				'message' => $job_id > 0 ? 'Vacancy updated.' : 'Vacancy created.',
+				'message' => $job_id > 0
+					? ( $rescored > 0 ? sprintf( 'Vacancy updated & %d match score(s) refreshed.', $rescored ) : 'Vacancy updated.' )
+					: 'Vacancy created.',
 				'job_id'  => $saved_id,
 			)
 		);
@@ -354,20 +362,22 @@ class OpenHire_Ajax {
 	}
 
 	/**
-	 * Admin: Live-filter applications table without full page reload.
+	 * Admin: Live-filter & rank applications table without full page reload.
 	 */
 	public static function filter_applications() {
 		self::require_admin_ajax();
 
-		$job_id = isset( $_POST['job_id'] ) ? absint( $_POST['job_id'] ) : 0;
-		$status = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
-		$search = isset( $_POST['s'] ) ? sanitize_text_field( wp_unslash( $_POST['s'] ) ) : '';
+		$job_id  = isset( $_POST['job_id'] ) ? absint( $_POST['job_id'] ) : 0;
+		$status  = isset( $_POST['status'] ) ? sanitize_key( wp_unslash( $_POST['status'] ) ) : '';
+		$search  = isset( $_POST['s'] ) ? sanitize_text_field( wp_unslash( $_POST['s'] ) ) : '';
+		$orderby = isset( $_POST['orderby'] ) ? sanitize_key( wp_unslash( $_POST['orderby'] ) ) : 'newest';
 
 		$apps = OpenHire_DB::get_applications(
 			array(
-				'job_id' => $job_id,
-				'status' => $status,
-				'search' => $search,
+				'job_id'  => $job_id,
+				'status'  => $status,
+				'search'  => $search,
+				'orderby' => $orderby,
 			)
 		);
 
@@ -375,6 +385,23 @@ class OpenHire_Ajax {
 			array(
 				'count'     => count( $apps ),
 				'rows_html' => OpenHire_Admin::get_applications_rows_html( $apps ),
+			)
+		);
+	}
+
+	/**
+	 * Admin: Recalculate ATS keyword match scores for filtered job or all applications.
+	 */
+	public static function recalculate_matches() {
+		self::require_admin_ajax();
+
+		$job_id = isset( $_POST['job_id'] ) ? absint( $_POST['job_id'] ) : 0;
+		$count  = OpenHire_DB::recalculate_job_matches( $job_id );
+
+		wp_send_json_success(
+			array(
+				'rescored' => $count,
+				'message'  => sprintf( 'Recalculated ATS match scores for %d application(s).', $count ),
 			)
 		);
 	}

@@ -109,6 +109,7 @@ class OpenHire_DB {
 			employment_type varchar(50) NOT NULL DEFAULT 'Full-Time',
 			experience_min varchar(60) NOT NULL DEFAULT '',
 			qualifications text NOT NULL,
+			keywords text NOT NULL,
 			description longtext NOT NULL,
 			status varchar(20) NOT NULL DEFAULT 'open',
 			created_by bigint(20) unsigned NOT NULL DEFAULT 0,
@@ -134,13 +135,16 @@ class OpenHire_DB {
 			resume_mime varchar(120) NOT NULL,
 			resume_size bigint(20) unsigned NOT NULL DEFAULT 0,
 			resume_text longtext NOT NULL,
+			match_score smallint(5) unsigned NOT NULL DEFAULT 0,
+			match_details text NOT NULL,
 			source varchar(30) NOT NULL DEFAULT 'portal',
 			status varchar(20) NOT NULL DEFAULT 'new',
 			created_at datetime NOT NULL,
 			PRIMARY KEY  (id),
 			KEY job_id (job_id),
 			KEY status (status),
-			KEY email (email)
+			KEY email (email),
+			KEY match_score (match_score)
 		) {$charset_collate};";
 
 		dbDelta( $sql_jobs );
@@ -233,12 +237,13 @@ class OpenHire_DB {
 			'employment_type' => $data['employment_type'],
 			'experience_min'  => $data['experience_min'],
 			'qualifications'  => $data['qualifications'],
+			'keywords'        => isset( $data['keywords'] ) ? $data['keywords'] : '',
 			'description'     => $data['description'],
 			'status'          => $data['status'],
 			'updated_at'      => $now,
 		);
 
-		$formats = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' );
+		$formats = array( '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s' );
 
 		if ( $job_id > 0 ) {
 			$updated = $wpdb->update( $table, $row, array( 'id' => absint( $job_id ) ), $formats, array( '%d' ) );
@@ -312,11 +317,20 @@ class OpenHire_DB {
 			$limit_sql = $wpdb->prepare( ' LIMIT %d', absint( $args['limit'] ) );
 		}
 
+		$order_sql = 'ORDER BY a.created_at DESC, a.id DESC';
+		if ( ! empty( $args['orderby'] ) ) {
+			if ( 'score_desc' === $args['orderby'] ) {
+				$order_sql = 'ORDER BY a.match_score DESC, a.created_at DESC';
+			} elseif ( 'score_asc' === $args['orderby'] ) {
+				$order_sql = 'ORDER BY a.match_score ASC, a.created_at DESC';
+			}
+		}
+
 		$sql = "SELECT a.*, j.title AS job_title, j.department AS job_department, j.category AS job_category
 			FROM {$apps_table} a
 			LEFT JOIN {$jobs_table} j ON j.id = a.job_id
 			WHERE {$where_sql}
-			ORDER BY a.created_at DESC, a.id DESC{$limit_sql}";
+			{$order_sql}{$limit_sql}";
 
 		if ( ! empty( $params ) ) {
 			// phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared
@@ -373,6 +387,8 @@ class OpenHire_DB {
 			'resume_mime'          => $data['resume_mime'],
 			'resume_size'          => absint( $data['resume_size'] ),
 			'resume_text'          => isset( $data['resume_text'] ) ? (string) $data['resume_text'] : '',
+			'match_score'          => isset( $data['match_score'] ) ? absint( $data['match_score'] ) : 0,
+			'match_details'        => isset( $data['match_details'] ) ? (string) $data['match_details'] : '',
 			'source'               => isset( $data['source'] ) ? $data['source'] : 'portal',
 			'status'               => 'new',
 			'created_at'           => current_time( 'mysql' ),
@@ -381,10 +397,89 @@ class OpenHire_DB {
 		$inserted = $wpdb->insert(
 			self::applications_table(),
 			$row,
-			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%s', '%s', '%s' )
+			array( '%d', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%s', '%d', '%s', '%d', '%s', '%s', '%s', '%s' )
 		);
 
-		return $inserted ? (int) $wpdb->insert_id : false;
+		if ( $inserted ) {
+			$app_id = (int) $wpdb->insert_id;
+			if ( ! isset( $data['match_score'] ) ) {
+				self::recalculate_match( $app_id );
+			}
+			return $app_id;
+		}
+
+		return false;
+	}
+
+	/**
+	 * Compute and store ATS keyword match score for a single application.
+	 *
+	 * @param int $app_id Application ID.
+	 * @return array<string, mixed>|null Match breakdown or null.
+	 */
+	public static function recalculate_match( $app_id ) {
+		global $wpdb;
+		$app = self::get_application( $app_id );
+		if ( ! $app ) {
+			return null;
+		}
+		$job = self::get_job( (int) $app->job_id );
+		if ( ! $job ) {
+			return null;
+		}
+
+		$resume_text = isset( $app->resume_text ) ? (string) $app->resume_text : '';
+		// Lazily extract text for older applications uploaded before v0.4.0.
+		if ( '' === trim( $resume_text ) && ! empty( $app->resume_filename ) ) {
+			$path = OpenHire_Security::resolve_resume_path( $app->resume_filename );
+			if ( $path ) {
+				$ext         = strtolower( pathinfo( $app->resume_original_name ? $app->resume_original_name : $app->resume_filename, PATHINFO_EXTENSION ) );
+				$resume_text = substr( OpenHire_Parser::extract_text( $path, $ext ), 0, OpenHire_Parser::MAX_TEXT_CHARS );
+			}
+		}
+
+		$result = OpenHire_Matcher::score(
+			$job,
+			$resume_text,
+			array(
+				'qualification'    => $app->qualification,
+				'experience_years' => $app->experience_years,
+				'current_org'      => $app->current_org,
+				'cover_note'       => $app->cover_note,
+			)
+		);
+
+		$wpdb->update(
+			self::applications_table(),
+			array(
+				'resume_text'   => $resume_text,
+				'match_score'   => (int) $result['score'],
+				'match_details' => wp_json_encode( $result ),
+			),
+			array( 'id' => absint( $app_id ) ),
+			array( '%s', '%d', '%s' ),
+			array( '%d' )
+		);
+
+		return $result;
+	}
+
+	/**
+	 * Recalculate match scores for all applications of a job (or all jobs when 0).
+	 *
+	 * @param int $job_id Job ID (0 = all applications).
+	 * @return int Number of applications re-scored.
+	 */
+	public static function recalculate_job_matches( $job_id = 0 ) {
+		$args = $job_id > 0 ? array( 'job_id' => absint( $job_id ) ) : array();
+		$apps = self::get_applications( $args );
+		$n    = 0;
+		foreach ( $apps as $app ) {
+			if ( null !== self::recalculate_match( (int) $app->id ) ) {
+				$n++;
+			}
+		}
+		return $n;
 	}
 
 	/**

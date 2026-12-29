@@ -1514,6 +1514,157 @@
 	color: var(--oh-text);
 }
 
+/* ATS Keyword Match % Ranking */
+.oh-match-btn {
+	display: inline-flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	border: 1px solid transparent;
+	border-radius: 8px;
+	padding: 5px 8px;
+	cursor: pointer;
+	min-width: 78px;
+	background: #f1f5f9;
+	color: var(--oh-text);
+	transition: transform 0.12s ease, border-color 0.12s ease;
+}
+
+.oh-match-btn:hover {
+	transform: translateY(-1px);
+	border-color: var(--oh-primary);
+}
+
+.oh-match-pct {
+	font-size: 12px;
+	font-weight: 800;
+	line-height: 1;
+}
+
+.oh-match-bar {
+	width: 100%;
+	height: 5px;
+	border-radius: 999px;
+	background: rgba(15, 23, 42, 0.1);
+	overflow: hidden;
+	display: block;
+}
+
+.oh-match-bar span {
+	display: block;
+	height: 100%;
+	border-radius: 999px;
+	background: #64748b;
+}
+
+.oh-match-bar-lg {
+	height: 7px;
+	margin: 6px 0 4px;
+}
+
+.oh-match-strong {
+	background: #ecfdf5;
+	color: #15803d;
+}
+.oh-match-strong .oh-match-bar span,
+.oh-fill-strong {
+	background: #16a34a;
+}
+
+.oh-match-good {
+	background: #eff6ff;
+	color: #1d4ed8;
+}
+.oh-match-good .oh-match-bar span,
+.oh-fill-good {
+	background: #2563eb;
+}
+
+.oh-match-fair {
+	background: #fffbeb;
+	color: #b45309;
+}
+.oh-match-fair .oh-match-bar span,
+.oh-fill-fair {
+	background: #d97706;
+}
+
+.oh-match-low {
+	background: #fef2f2;
+	color: #b91c1c;
+}
+.oh-match-low .oh-match-bar span,
+.oh-fill-low {
+	background: #dc2626;
+}
+
+.oh-match-none {
+	background: #f1f5f9;
+	color: #64748b;
+}
+
+.oh-viewer-match-box {
+	background: #fff;
+	border: 1px solid var(--oh-border);
+	border-radius: var(--oh-radius-sm);
+	padding: 10px 12px;
+	margin-bottom: 4px;
+}
+
+.oh-viewer-match-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.4px;
+	color: var(--oh-muted);
+}
+
+.oh-viewer-match-head strong {
+	font-size: 15px;
+	color: var(--oh-primary);
+}
+
+.oh-viewer-chip-group {
+	margin-top: 8px;
+}
+
+.oh-chip-label {
+	display: block;
+	font-size: 10px;
+	font-weight: 700;
+	text-transform: uppercase;
+	color: var(--oh-muted);
+	margin-bottom: 4px;
+}
+
+.oh-chip-list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.oh-kw-chip {
+	display: inline-block;
+	padding: 2px 6px;
+	border-radius: 5px;
+	font-size: 10px;
+	font-weight: 600;
+	line-height: 1.3;
+}
+
+.oh-kw-matched {
+	background: #dcfce7;
+	color: #166534;
+}
+
+.oh-kw-missing {
+	background: #fee2e2;
+	color: #991b1b;
+}
+
 @media (max-width: 960px) {
 	.oh-update-versions {
 		grid-template-columns: repeat(2, minmax(0, 1fr));

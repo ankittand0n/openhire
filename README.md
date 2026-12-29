@@ -29,7 +29,13 @@ Built for **any organisation** (companies, startups, schools, hospitals, NGOs). 
 - **Bulk Resume Upload & Zero-AI Auto-Fill**
   - Drag & drop multiple PDF/DOC/DOCX files — processed one by one via JS queue to avoid shared-hosting PHP timeouts
   - Locally extracts Email, Phone, Name, Degrees/Certifications, Experience, Current Organisation, and Keyword-Suggested Vacancy into an editable review table
-  - Saves extracted `resume_text` in the database to prepare for future optional AI JD-to-resume matching
+  - Saves extracted `resume_text` in the database
+- **Zero-AI ATS Keyword Matching & Candidate Ranking**
+  - Automatically scores every resume (`0%–100%`) against each vacancy's optional **ATS Match Keywords**, required qualifications, job description, and minimum experience
+  - Whole-word/abbreviation-safe matching (handles `B.Ed.`, `C++`, `C#`, `Node.js`, `HR`, `QA`, plurals/stems)
+  - Sort applications by **Highest Match %**, **Lowest Match %**, or **Newest First** with zero page reloads
+  - Shows color-coded match bars in the Applications table and full **Matched / Missing keyword chips** inside the Preview CV modal
+  - Automatically re-scores applicants when a vacancy is edited, plus a one-click **Recalculate Scores** button
 - **Zero Full-Page Reloads**
   - Live debounced search, instant dropdown filters (`history.replaceState` URL sync), AJAX create/edit/delete/upload/seed/branding/appearance saves, inline status toggles, and toast notifications
 - **In-Plugin GitHub Updates & Release Automation**

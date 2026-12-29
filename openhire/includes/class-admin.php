@@ -202,6 +202,7 @@ class OpenHire_Admin {
 					'employment_type' => $job->employment_type,
 					'experience_min'  => $job->experience_min,
 					'qualifications'  => $job->qualifications,
+					'keywords'        => isset( $job->keywords ) ? $job->keywords : '',
 					'description'     => $job->description,
 					'status'          => $job->status,
 				)
@@ -272,7 +273,17 @@ class OpenHire_Admin {
 				),
 				admin_url( 'admin-post.php' )
 			);
-			$app_json = wp_json_encode(
+			$match_raw = ! empty( $app->match_details ) ? json_decode( (string) $app->match_details, true ) : array();
+			if ( ! is_array( $match_raw ) ) {
+				$match_raw = array();
+			}
+			$m_score    = isset( $app->match_score ) ? (int) $app->match_score : 0;
+			$m_has_text = isset( $match_raw['has_text'] ) ? (bool) $match_raw['has_text'] : true;
+			$m_tier     = isset( $match_raw['tier'] ) ? $match_raw['tier'] : OpenHire_Matcher::tier_for_score( $m_score, $m_has_text );
+			$m_matched  = isset( $match_raw['matched'] ) && is_array( $match_raw['matched'] ) ? count( $match_raw['matched'] ) : 0;
+			$m_missing  = isset( $match_raw['missing'] ) && is_array( $match_raw['missing'] ) ? count( $match_raw['missing'] ) : 0;
+			$m_total    = $m_matched + $m_missing;
+			$app_json   = wp_json_encode(
 				array(
 					'id'                   => (int) $app->id,
 					'applicant_name'       => $app->applicant_name,
@@ -290,6 +301,7 @@ class OpenHire_Admin {
 					'created_at'           => date_i18n( 'd M Y, h:i A', strtotime( $app->created_at ) ),
 					'status'               => ucfirst( $app->status ),
 					'source'               => ucfirst( $app->source ),
+					'match_score'          => $m_has_text ? ( $m_score . '%' ) : 'No text',
 				)
 			);
 			?>
@@ -303,6 +315,26 @@ class OpenHire_Admin {
 					<?php if ( ! empty( $app->job_department ) ) : ?>
 						<div class="oh-cell-sub"><?php echo esc_html( $app->job_department ); ?></div>
 					<?php endif; ?>
+				</td>
+				<td>
+					<button
+						type="button"
+						class="oh-match-btn oh-match-<?php echo esc_attr( $m_tier ); ?>"
+						data-oh-preview-resume="<?php echo esc_attr( (string) $app->id ); ?>"
+						title="Click to inspect matched and missing keywords"
+					>
+						<span class="oh-match-pct"><?php echo $m_has_text ? esc_html( $m_score . '%' ) : 'N/A'; ?></span>
+						<span class="oh-match-bar"><span style="width:<?php echo esc_attr( (string) ( $m_has_text ? $m_score : 0 ) ); ?>%;"></span></span>
+					</button>
+					<div class="oh-cell-sub">
+						<?php if ( ! $m_has_text ) : ?>
+							Scanned / no text
+						<?php elseif ( $m_total > 0 ) : ?>
+							<?php echo esc_html( $m_matched . '/' . $m_total . ' keywords' ); ?>
+						<?php else : ?>
+							Click Recalculate
+						<?php endif; ?>
+					</div>
 				</td>
 				<td>
 					<div><?php echo esc_html( $app->qualification ? $app->qualification : '—' ); ?></div>
@@ -641,6 +673,10 @@ class OpenHire_Admin {
 								<textarea name="qualifications" rows="2" placeholder="e.g. Bachelor's degree or relevant certifications" class="oh-textarea"></textarea>
 							</label>
 							<label class="oh-field oh-span-2">
+								<span>ATS Match Keywords <small style="font-weight:400;color:var(--oh-muted);">(optional, comma-separated — weighted highest when ranking resumes)</small></span>
+								<textarea name="keywords" rows="2" placeholder="e.g. Python, SQL, REST API, Docker, PostgreSQL" class="oh-textarea"></textarea>
+							</label>
+							<label class="oh-field oh-span-2">
 								<span>Role Description</span>
 								<textarea name="description" rows="4" placeholder="Key responsibilities, classes taught, expectations..." class="oh-textarea"></textarea>
 							</label>
@@ -669,19 +705,21 @@ class OpenHire_Admin {
 
 		$filter_job    = isset( $_GET['job_id'] ) ? absint( $_GET['job_id'] ) : 0;
 		$filter_status = isset( $_GET['status'] ) ? sanitize_key( wp_unslash( $_GET['status'] ) ) : '';
+		$orderby       = isset( $_GET['orderby'] ) ? sanitize_key( wp_unslash( $_GET['orderby'] ) ) : 'newest';
 		$search        = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : '';
 
 		$jobs = OpenHire_DB::get_jobs();
 		$apps = OpenHire_DB::get_applications(
 			array(
-				'job_id' => $filter_job,
-				'status' => $filter_status,
-				'search' => $search,
+				'job_id'  => $filter_job,
+				'status'  => $filter_status,
+				'search'  => $search,
+				'orderby' => $orderby,
 			)
 		);
 		?>
 		<div class="wrap oh-wrap" style="<?php echo esc_attr( self::admin_inline_style() ); ?>">
-			<?php self::render_header( 'openhire-applications', 'Applications & Resumes', 'Review applicants, update shortlisting status, and securely download CVs.' ); ?>
+			<?php self::render_header( 'openhire-applications', 'Applications & Resumes', 'Rank applicants by ATS keyword match %, review CVs inline, and shortlist fast.' ); ?>
 
 			<section class="oh-panel">
 				<div class="oh-toolbar">
@@ -700,10 +738,16 @@ class OpenHire_Admin {
 								<option value="<?php echo esc_attr( $val ); ?>" <?php selected( $filter_status, $val ); ?>><?php echo esc_html( $label ); ?></option>
 							<?php endforeach; ?>
 						</select>
+						<select name="orderby" class="oh-select" aria-label="Sort applications">
+							<option value="newest" <?php selected( $orderby, 'newest' ); ?>>Newest First</option>
+							<option value="score_desc" <?php selected( $orderby, 'score_desc' ); ?>>Highest Match %</option>
+							<option value="score_asc" <?php selected( $orderby, 'score_asc' ); ?>>Lowest Match %</option>
+						</select>
 						<button type="button" class="oh-btn oh-btn-ghost oh-btn-sm" data-oh-clear-filters hidden>Clear</button>
 						<span class="oh-filter-count" data-oh-count-label><?php echo esc_html( count( $apps ) . ' result' . ( 1 === count( $apps ) ? '' : 's' ) ); ?></span>
 					</form>
 					<div class="oh-toolbar-right">
+						<button type="button" class="oh-btn oh-btn-ghost" data-oh-recalc-matches title="Re-score resumes using current vacancy keywords & JD">Recalculate Scores</button>
 						<a href="<?php echo esc_url( admin_url( 'admin.php?page=openhire-bulk-upload' ) ); ?>" class="oh-btn oh-btn-ghost">Bulk Upload CVs</a>
 						<button type="button" class="oh-btn oh-btn-primary" data-oh-open-upload-modal <?php disabled( empty( $jobs ) ); ?>>+ Add Candidate / Upload CV</button>
 					</div>
@@ -720,6 +764,7 @@ class OpenHire_Admin {
 							<tr>
 								<th>Candidate</th>
 								<th>Vacancy</th>
+								<th>ATS Match</th>
 								<th>Qualification / Exp</th>
 								<th>Source</th>
 								<th>Status</th>
@@ -866,6 +911,22 @@ class OpenHire_Admin {
 
 				<div class="oh-viewer-body">
 					<aside class="oh-viewer-sidebar">
+						<div class="oh-viewer-match-box" data-oh-v-match-box>
+							<div class="oh-viewer-match-head">
+								<span>ATS Keyword Match</span>
+								<strong data-oh-v-match-pct>—</strong>
+							</div>
+							<div class="oh-match-bar oh-match-bar-lg"><span data-oh-v-match-fill style="width:0%;"></span></div>
+							<div class="oh-cell-sub" data-oh-v-match-exp></div>
+							<div class="oh-viewer-chip-group" data-oh-v-matched-wrap hidden>
+								<span class="oh-chip-label">Matched</span>
+								<div class="oh-chip-list" data-oh-v-matched></div>
+							</div>
+							<div class="oh-viewer-chip-group" data-oh-v-missing-wrap hidden>
+								<span class="oh-chip-label">Missing</span>
+								<div class="oh-chip-list" data-oh-v-missing></div>
+							</div>
+						</div>
 						<div class="oh-viewer-info-item"><span>Email</span><strong data-oh-v="email">—</strong></div>
 						<div class="oh-viewer-info-item"><span>Phone</span><strong data-oh-v="phone">—</strong></div>
 						<div class="oh-viewer-info-item"><span>Qualification</span><strong data-oh-v="qualification">—</strong></div>

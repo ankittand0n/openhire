@@ -43,6 +43,11 @@ class OpenHire_Viewer {
 			admin_url( 'admin-post.php' )
 		);
 
+		$match_raw = ! empty( $app->match_details ) ? json_decode( (string) $app->match_details, true ) : array();
+		if ( ! is_array( $match_raw ) ) {
+			$match_raw = array();
+		}
+
 		$base = array(
 			'id'            => (int) $app->id,
 			'type'          => $ext,
@@ -52,6 +57,14 @@ class OpenHire_Viewer {
 			'inline_url'    => '',
 			'html'          => '',
 			'notice'        => '',
+			'match'         => array(
+				'score'    => isset( $app->match_score ) ? (int) $app->match_score : 0,
+				'tier'     => isset( $match_raw['tier'] ) ? $match_raw['tier'] : OpenHire_Matcher::tier_for_score( isset( $app->match_score ) ? (int) $app->match_score : 0, ! empty( $match_raw['has_text'] ) ),
+				'matched'  => isset( $match_raw['matched'] ) && is_array( $match_raw['matched'] ) ? $match_raw['matched'] : array(),
+				'missing'  => isset( $match_raw['missing'] ) && is_array( $match_raw['missing'] ) ? $match_raw['missing'] : array(),
+				'exp_note' => isset( $match_raw['exp_note'] ) ? (string) $match_raw['exp_note'] : '',
+				'has_text' => isset( $match_raw['has_text'] ) ? (bool) $match_raw['has_text'] : true,
+			),
 			'candidate'     => array(
 				'name'          => $app->applicant_name,
 				'email'         => $app->email,

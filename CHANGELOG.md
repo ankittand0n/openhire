@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.0.2
+
+- Added **Zero-AI ATS Keyword Matching & Candidate Ranking** (`includes/class-matcher.php`).
+- Added optional **ATS Match Keywords** field per vacancy (weighted highest alongside qualifications, JD terms, and minimum experience).
+- Added **ATS Match** color-coded score pill/bar column on Applications, **Sort by Highest Match % / Lowest Match %**, and one-click **Recalculate Scores** button (all AJAX, no page reload).
+- Added explainable **Matched / Missing keyword chips** and experience check inside the inbuilt Preview CV modal sidebar.
+- Automatically calculates match scores on new uploads (portal, manual, bulk) and refreshes scores whenever a vacancy is edited (`OPENHIRE_SCHEMA_VERSION` bumped to `1.0.2`).
+
 ## v1.0.1
 
 - Added **In-Plugin GitHub Updates** (`includes/class-updater.php`) wired into WordPress's native Plugins updater and details modal.
